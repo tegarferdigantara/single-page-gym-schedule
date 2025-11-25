@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Program Latihan 5 Hari</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 20px;
+        min-height: 100vh;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      h1 {
+        text-align: center;
+        color: white;
+        margin-bottom: 30px;
+        font-size: 2.5em;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+      }
+
+      .day-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        transition: transform 0.3s ease;
+      }
+
+      .day-card:hover {
+        transform: translateY(-5px);
+      }
+
+      .day-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 3px solid #f0f0f0;
+      }
+
+      .day-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        margin-right: 15px;
+      }
+
+      .upper-body {
+        background: #3b82f6;
+      }
+      .lower-body {
+        background: #10b981;
+      }
+      .pull-day {
+        background: #3b82f6;
+      }
+      .push-day {
+        background: #f59e0b;
+      }
+      .legs-day {
+        background: #8b5cf6;
+      }
+
+      .day-title {
+        flex: 1;
+      }
+
+      .day-title h2 {
+        color: #1f2937;
+        font-size: 1.8em;
+        margin-bottom: 5px;
+      }
+
+      .day-subtitle {
+        color: #6b7280;
+        font-size: 0.9em;
+      }
+
+      .exercises {
+        display: grid;
+        gap: 15px;
+      }
+
+      .exercise-item {
+        background: #f9fafb;
+        padding: 15px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        transition: background 0.3s ease;
+      }
+
+      .exercise-item:hover {
+        background: #f3f4f6;
+      }
+
+      .exercise-number {
+        width: 35px;
+        height: 35px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        margin-right: 15px;
+        flex-shrink: 0;
+      }
+
+      .exercise-info {
+        flex: 1;
+      }
+
+      .exercise-name {
+        font-weight: 600;
+        color: #1f2937;
+        font-size: 1.05em;
+        margin-bottom: 3px;
+      }
+
+      .exercise-sets {
+        color: #6b7280;
+        font-size: 0.9em;
+      }
+
+      .exercise-img {
+        width: 120px;
+        height: 120px;
+        border-radius: 8px;
+        object-fit: cover;
+        margin-left: 15px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        cursor: pointer;
+        transition: transform 0.3s ease;
+      }
+
+      .exercise-img:hover {
+        transform: scale(1.05);
+      }
+
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.9);
+        justify-content: center;
+        align-items: center;
+      }
+
+      .modal.active {
+        display: flex;
+      }
+
+      .modal-content {
+        max-width: 90%;
+        max-height: 90%;
+        object-fit: contain;
+        border-radius: 10px;
+        animation: zoomIn 0.3s ease;
+      }
+
+      @keyframes zoomIn {
+        from {
+          transform: scale(0.5);
+          opacity: 0;
+        }
+        to {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      .modal-close {
+        position: absolute;
+        top: 20px;
+        right: 40px;
+        color: white;
+        font-size: 40px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: color 0.3s ease;
+      }
+
+      .modal-close:hover {
+        color: #bbb;
+      }
+
+      .modal-caption {
+        position: absolute;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: white;
+        font-size: 1.2em;
+        background: rgba(0, 0, 0, 0.7);
+        padding: 10px 20px;
+        border-radius: 8px;
+      }
+
+      @media (max-width: 768px) {
+        h1 {
+          font-size: 1.8em;
+        }
+
+        .day-title h2 {
+          font-size: 1.3em;
+        }
+
+        .exercise-img {
+          width: 100px;
+          height: 100px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Modal untuk gambar -->
+    <div id="imageModal" class="modal">
+      <span class="modal-close">&times;</span>
+      <img class="modal-content" id="modalImage" />
+      <div class="modal-caption" id="modalCaption"></div>
+    </div>
+
+    <div class="container">
+      <h1>💪 Program Latihan 5 Hari</h1>
+
+      <!-- Day 1: Upper Body -->
+      <div class="day-card">
+        <div class="day-header">
+          <div class="day-icon upper-body">🟦</div>
+          <div class="day-title">
+            <h2>1. UPPER BODY DAY</h2>
+            <div class="day-subtitle">Dada + Bahu + Punggung Atas + Tangan</div>
+            <div class="day-subtitle">
+              Alat: barbell, dumbbell, cable, mesin chest press
+            </div>
+          </div>
+        </div>
+        <div class="exercises">
+          <div class="exercise-item">
+            <div class="exercise-number">1</div>
+            <div class="exercise-info">
+              <div class="exercise-name">Barbell Bench Press</div>
+              <div class="exercise-sets">4×6–10</div>
+            </div>
+            <img
+              src="https://images.unsplash.com/photo-1652363722833-509b3aac287b?w=200&h=200&fit=crop"
+              alt="Bench Press"
+              class="exercise-img"
+            />
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-number">2</div>
+            <div class="exercise-info">
+              <div class="exercise-name">Incline Dumbbell Press</div>
+              <div class="exercise-sets">3×8–12</div>
+            </div>
+            <img
+              src="https://images.unsplash.com/photo-1704223523449-ca3925f89dcc?w=200&h=200&fit=crop"
+              alt="Incline Press"
+              class="exercise-img"
+            />
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-number">3</div>
+            <div class="exercise-info">
+              <div class="exercise-name">Machine Chest Press</div>
+              <div class="exercise-sets">3×10–12</div>
+            </div>
+            <img
+              src="https://i.imgur.com/0amx9Xk.jpeg"
+              alt="Chest Press"
+              class="exercise-img"
+            />
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-number">4</div>
+            <div class="exercise-info">
+              <div class="exercise-name">Seated Row Machine</div>
+              <div class="exercise-sets">4×8–12</div>
+            </div>
+            <img
+              src="https://i.imgur.com/bRBfiNJ.jpeg"
+              alt="Seated Row"
+              class="exercise-img"
+            />
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-number">5</div>
+            <div class="exercise-info">
+              <div class="exercise-name">Lat Pulldown Machine</div>
+              <div class="exercise-sets">3×10–12</div>
+            </div>
+            <img
+              src="https://images.pexels.com/photos/31329758/pexels-photo-31329758.jpeg"
+              alt="Lat Pulldown"
+              class="exercise-img"
+            />
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-number">6</div>
+            <div class="exercise-info">
+              <div class="exercise-name">Dumbbell Lateral Raise</div>
+              <div class="exercise-sets">3×12–15</div>
+            </div>
+            <img
+              src="https://i.imgur.com/xQSaYTF.png"
+              alt="Lateral Raise"
+              class="exercise-img"
+            />
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-number">7</div>
+            <div class="exercise-info">
+              <div class="exercise-name">Cable Triceps Pushdown</div>
+              <div class="exercise-sets">3×10–15</div>
+            </div>
+            <img
+              src="https://images.pexels.com/photos/30672398/pexels-photo-30672398.jpeg"
+              alt="Triceps Pushdown"
+              class="exercise-img"
+            />
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-number">8</div>
+            <div class="exercise-info">
+              <div class="exercise-name">Dumbbell Biceps Curl</div>
+              <div class="exercise-sets">3×10–12</div>
+            </div>
+            <img
+              src="https://images.pexels.com/photos/6550845/pexels-photo-6550845.jpeg"
+              alt="Biceps Curl"
+              class="exercise-img"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Day 2: Lower Body -->
+      <div class="day-card">
+        <div class="day-header">
+          <div class="day-icon lower-body">🟩</div>
+          <div class="day-title">
+            <h2>2. LOWER BODY DAY</h2>
+            <div class="day-subtitle">Quads + Hamstring + Glutes</div>
+            <div class="day-subtitle">
+              Alat: barbell, leg press, hamstring curl, cable
+            </div>
+          </div>
+        </div>
+        <div class="exercises">
+          <div class="exercise-item">
+            <div class="exercise-number">1</div>
+            <div class="exercise-info">
+              <div class="exercise-name">Barbell Back Squat</div>
+              <div class="exercise-sets">4×6–10</div>
+            </div>
+            <img
+              src="https://images.pexels.com/photos/1552106/pexels-photo-1552106.jpeg"
+              alt="Back Squat"
+              class="exercise-img"
+            />
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-number">2</div>
+            <div class="exercise-info">
+              <div class="exercise-name">Leg Press Machine</div>
+              <div class="exercise-sets">4×10–12</div>
+            </div>
+            <img
+              src="https://images.pexels.com/photos/3076512/pexels-photo-3076512.jpeg"
+              alt="Leg Press"
+              class="exercise-img"
+            />
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-number">3</div>
+            <div class="exercise-info">
+              <div class="exercise-name">Leg Extension Machine</div>
+              <div class="exercise-sets">3×10–15</div>
+            </div>
+            <img
+              src="https://images.pexels.com/photos/6539840/pexels-photo-6539840.jpeg"
+              alt="Leg Extension"
+              class="exercise-img"
+            />
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-number">4</div>
+            <div class="exercise-info">
+              <div class="exercise-name">Seated Leg Curl Machine</div>
+              <div class="exercise-sets">3×10–15</div>
+            </div>
+            <img
+              src="https://i.imgur.com/IKAMgx9.png"
+              alt="Leg Curl"
+              class="exercise-img"
+            />
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-number">5</div>
+            <div class="exercise-info">
+              <div class="exercise-name">Romanian Deadlift</div>
+              <div class="exercise-sets">3×8–12</div>
+            </div>
+            <img
+              src="https://images.unsplash.com/photo-1605296867304-46d5465a13f1?w=200&h=200&fit=crop"
+              alt="Romanian Deadlift"
+              class="exercise-img"
+            />
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-number">6</div>
+            <div class="exercise-info">
+              <div class="exercise-name">
+                Hip Thrust (Barbell / Smith Machine)
+              </div>
+              <div class="exercise-sets">3×8–12</div>
+            </div>
+            <img
+              src="https://i.imgur.com/x3I6fpF.png"
+              alt="Hip Thrust"
+              class="exercise-img"
+            />
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-number">7</div>
+            <div class="exercise-info">
+              <div class="exercise-name">Standing Calf Raise Machine</div>
+              <div class="exercise-sets">3×12–20</div>
+            </div>
+            <img
+              src="https://i.imgur.com/7fUnJpq.png"
+              alt="Calf Raise"
+              class="exercise-img"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Day 3: Pull Day -->
+      <div class="day-card">
+        <div class="day-header">
+          <div class="day-icon pull-day">🟦</div>
+          <div class="day-title">
+            <h2>3. PULL DAY</h2>
+            <div class="day-subtitle">Back + Biceps</div>
+            <div class="day-subtitle">
+              Alat: lat pulldown, seated row, cable, barbell, dumbbell
+            </div>
+          </div>
+        </div>
+        <div class="exercises">
+          <div class="exercise-item">
+            <div class="exercise-number">1</div>
+            <div class="exercise-info">
+              <div class="exercise-name">Deadlift / Rack Pull</div>
+              <div class="exercise-sets">4×5–8</div>
+            </div>
+            <img
+              src="https://images.unsplash.com/photo-1534368270820-9de3d8053204?w=200&h=200&fit=crop"
+              alt="Deadlift"
+              class="exercise-img"
+            />
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-number">2</div>
+            <div class="exercise-info">
+              <div class="exercise-name">Lat Pulldown Machine</div>
+              <div class="exercise-sets">4×8–12</div>
+            </div>
+            <img
+              src="https://images.pexels.com/photos/31329758/pexels-photo-31329758.jpeg?w=200&h=200&fit=crop"
+              alt="Lat Pulldown"
+              class="exercise-img"
+            />
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-number">3</div>
+            <div class="exercise-info">
+              <div class="exercise-name">Seated Row Machine</div>
+              <div class="exercise-sets">4×8–12</div>
+            </div>
+            <img
+              src="https://i.imgur.com/bRBfiNJ.jpeg"
+              alt="Seated Row"
+              class="exercise-img"
+            />
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-number">4</div>
+            <div class="exercise-info">
+              <div class="exercise-name">Chest Supported Machine Row</div>
+              <div class="exercise-sets">3×8–12</div>
+            </div>
+            <img
+              src="https://i.imgur.com/HAUTtqe.jpeg"
+              alt="Machine Row"
+              class="exercise-img"
+            />
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-number">5</div>
+            <div class="exercise-info">
+              <div class="exercise-name">Face Pull (Cable)</div>
+              <div class="exercise-sets">3×12–15</div>
+            </div>
+            <img
+              src="https://i.imgur.com/Y0VLolK.png"
+              alt="Face Pull"
+              class="exercise-img"
+            />
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-number">6</div>
+            <div class="exercise-info">
+              <div class="exercise-name">Barbell Biceps Curl</div>
+              <div class="exercise-sets">3×8–12</div>
+            </div>
+            <img
+              src="https://i.imgur.com/bcMknkw.png"
+              alt="Barbell Curl"
+              class="exercise-img"
+            />
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-number">7</div>
+            <div class="exercise-info">
+              <div class="exercise-name">Hammer Curl (Dumbbell)</div>
+              <div class="exercise-sets">3×10–12</div>
+            </div>
+            <img
+              src="https://i.imgur.com/dIVTugY.png"
+              alt="Hammer Curl"
+              class="exercise-img"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Day 4: Push Day -->
+      <div class="day-card">
+        <div class="day-header">
+          <div class="day-icon push-day">🟧</div>
+          <div class="day-title">
+            <h2>4. PUSH DAY</h2>
+            <div class="day-subtitle">Chest + Shoulder + Triceps</div>
+            <div class="day-subtitle">
+              Alat: bench, dumbbell, barbell, cable, mesin chest
+            </div>
+          </div>
+        </div>
+        <div class="exercises">
+          <div class="exercise-item">
+            <div class="exercise-number">1</div>
+            <div class="exercise-info">
+              <div class="exercise-name">
+                Barbell Bench Press / Smith Machine
+              </div>
+              <div class="exercise-sets">4×6–10</div>
+            </div>
+            <img
+              src="https://images.unsplash.com/photo-1652363722833-509b3aac287b?w=800&h=800&fit=crop"
+              alt="Bench Press"
+              class="exercise-img"
+            />
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-number">2</div>
+            <div class="exercise-info">
+              <div class="exercise-name">Machine Chest Press</div>
+              <div class="exercise-sets">3×10–12</div>
+            </div>
+            <img
+              src="https://i.imgur.com/0amx9Xk.jpeg"
+              alt="Chest Press"
+              class="exercise-img"
+            />
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-number">3</div>
+            <div class="exercise-info">
+              <div class="exercise-name">Incline Dumbbell Press</div>
+              <div class="exercise-sets">3×8–12</div>
+            </div>
+            <img
+              src="https://images.unsplash.com/photo-1704223523449-ca3925f89dcc?w=800&h=800&fit=crop"
+              alt="Incline Press"
+              class="exercise-img"
+            />
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-number">4</div>
+            <div class="exercise-info">
+              <div class="exercise-name">Shoulder Press Machine</div>
+              <div class="exercise-sets">3×8–12</div>
+            </div>
+            <img
+              src="https://i.imgur.com/xaU2YzH.jpeg"
+              alt="Shoulder Press"
+              class="exercise-img"
+            />
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-number">5</div>
+            <div class="exercise-info">
+              <div class="exercise-name">Dumbbell Lateral Raise</div>
+              <div class="exercise-sets">3×12–15</div>
+            </div>
+            <img
+              src="https://i.imgur.com/BDSPS6E.png"
+              alt="Lateral Raise"
+              class="exercise-img"
+            />
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-number">6</div>
+            <div class="exercise-info">
+              <div class="exercise-name">Cable Triceps Rope Pushdown</div>
+              <div class="exercise-sets">3×10–15</div>
+            </div>
+            <img
+              src="https://i.imgur.com/BNKkT0g.png"
+              alt="Triceps Pushdown"
+              class="exercise-img"
+            />
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-number">7</div>
+            <div class="exercise-info">
+              <div class="exercise-name">
+                Overhead Dumbbell Triceps Extension
+              </div>
+              <div class="exercise-sets">2×10–15</div>
+            </div>
+            <img
+              src="https://i.imgur.com/GMiipcc.png"
+              alt="Triceps Extension"
+              class="exercise-img"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Day 5: Legs Day -->
+      <div class="day-card">
+        <div class="day-header">
+          <div class="day-icon legs-day">🟪</div>
+          <div class="day-title">
+            <h2>5. LEGS DAY</h2>
+            <div class="day-subtitle">Full Legs Focus</div>
+            <div class="day-subtitle">
+              Alat: squat rack, leg press, smith machine, leg curl
+            </div>
+          </div>
+        </div>
+        <div class="exercises">
+          <div class="exercise-item">
+            <div class="exercise-number">1</div>
+            <div class="exercise-info">
+              <div class="exercise-name">Front Squat (Barbell / Smith)</div>
+              <div class="exercise-sets">4×6–10</div>
+            </div>
+            <img
+              src="https://i.imgur.com/i531DKE.jpeg"
+              alt="Front Squat"
+              class="exercise-img"
+            />
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-number">2</div>
+            <div class="exercise-info">
+              <div class="exercise-name">Leg Press Machine</div>
+              <div class="exercise-sets">4×10–15</div>
+            </div>
+            <img
+              src="https://images.pexels.com/photos/3076512/pexels-photo-3076512.jpeg"
+              alt="Leg Press"
+              class="exercise-img"
+            />
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-number">3</div>
+            <div class="exercise-info">
+              <div class="exercise-name">Bulgarian Split Squat (Dumbbell)</div>
+              <div class="exercise-sets">3×8–12 / kaki</div>
+            </div>
+            <img
+              src="https://i.imgur.com/07Qkb4I.png"
+              alt="Bulgarian Split Squat"
+              class="exercise-img"
+            />
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-number">4</div>
+            <div class="exercise-info">
+              <div class="exercise-name">Lying Leg Curl Machine</div>
+              <div class="exercise-sets">3×10–15</div>
+            </div>
+            <img
+              src="https://i.imgur.com/9tw870D.png"
+              alt="Leg Curl"
+              class="exercise-img"
+            />
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-number">5</div>
+            <div class="exercise-info">
+              <div class="exercise-name">Smith Machine Calf Raise</div>
+              <div class="exercise-sets">3×12–20</div>
+            </div>
+            <img
+              src="https://i.imgur.com/ENhsbEp.png"
+              alt="Calf Raise"
+              class="exercise-img"
+            />
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-number">6</div>
+            <div class="exercise-info">
+              <div class="exercise-name">Abductor Machine</div>
+              <div class="exercise-sets">3×12–20</div>
+            </div>
+            <img
+              src="https://i.imgur.com/KFjuufx.gif"
+              alt="Abductor Machine"
+              class="exercise-img"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Modal functionality
+      const modal = document.getElementById("imageModal");
+      const modalImg = document.getElementById("modalImage");
+      const modalCaption = document.getElementById("modalCaption");
+      const closeBtn = document.querySelector(".modal-close");
+      const allImages = document.querySelectorAll(".exercise-img");
+
+      // Add click event to all exercise images
+      allImages.forEach((img) => {
+        img.addEventListener("click", function () {
+          modal.classList.add("active");
+          modalImg.src = this.src.replace("w=200&h=200", "w=800&h=800");
+          modalCaption.textContent = this.alt;
+        });
+      });
+
+      // Close modal when clicking X
+      closeBtn.addEventListener("click", function () {
+        modal.classList.remove("active");
+      });
+
+      // Close modal when clicking outside the image
+      modal.addEventListener("click", function (e) {
+        if (e.target === modal) {
+          modal.classList.remove("active");
+        }
+      });
+
+      // Close modal with ESC key
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+          modal.classList.remove("active");
+        }
+      });
+    </script>
+  </body>
+</html>
